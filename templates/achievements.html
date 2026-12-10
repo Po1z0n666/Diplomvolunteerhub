@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block title %}Достижения — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">REWARDS & RECOGNITION</p>
+        <h1>Достижения</h1>
+        <p class="muted">Награды за участие в корпоративных волонтёрских программах</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('leaderboard') }}">Открыть рейтинг</a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Получено наград</span>
+        <strong>{{ achievements|selectattr('earned', 'equalto', 1)|list|length }}</strong>
+        <small>Ваши достижения</small>
+    </div>
+    <div class="stat">
+        <span>Всего наград</span>
+        <strong>{{ achievements|length }}</strong>
+        <small>Доступно на платформе</small>
+    </div>
+    <div class="stat">
+        <span>Следующая цель</span>
+        <strong>
+            {% set next_goals = achievements|selectattr('earned', 'equalto', 0)|list %}
+            {% if next_goals %}
+                {{ next_goals[0].threshold_hours }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+        <small>Необходимое количество часов</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Каталог достижений</h2>
+    <p class="muted">Статус каждой награды определяется автоматически</p>
+</div>
+
+{% if achievements %}
+<div class="event-grid">
+    {% for item in achievements %}
+    <div class="event-card">
+        {% if item.earned %}
+        <span class="pill">ПОЛУЧЕНО</span>
+        {% else %}
+        <span class="pill closed">ЕЩЁ НЕ ПОЛУЧЕНО</span>
+        {% endif %}
+
+        <div style="font-size:32px;margin-top:12px">
+            {{ item.icon }}
+        </div>
+
+        <h3>{{ item.title }}</h3>
+        <p class="muted">{{ item.description }}</p>
+
+        <p class="muted">
+            Цель: {{ item.threshold_hours }} волонтёрских часов
+        </p>
+
+        {% if item.earned and item.earned_at %}
+        <small class="muted">Получено: {{ item.earned_at }}</small>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <h3>Каталог пока пуст</h3>
+    <p>Достижения появятся после заполнения каталога наград.</p>
+</div>
+{% endif %}
+
+{% endblock %}

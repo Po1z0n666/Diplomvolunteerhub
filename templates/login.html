@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Вход — VolunteerHub{% endblock %}
+{% block content %}<div class="login-wrap"><div class="panel login-panel">
+<p class="eyebrow">КОРПОРАТИВНОЕ ВОЛОНТЁРСТВО</p><h1>Вход в систему</h1><p class="muted">Введите демонстрационные учётные данные.</p>
+<form method="post" class="form"><label>Логин</label><input name="username" required autofocus placeholder="Логин">
+<label>Пароль</label><input name="password" type="password" required placeholder="Пароль">
+<button class="button" type="submit">Войти</button></form>
+<div class="demo-box"><strong>Демо-доступ</strong><p><b>Администратор:</b> admin / admin123</p><p><b>Сотрудник:</b> employee / employee123</p><small>Учебные учётные записи. Не использовать реальные пароли.</small></div>
+</div></div>{% endblock %}

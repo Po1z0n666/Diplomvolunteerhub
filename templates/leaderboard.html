@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}Рейтинг волонтёров — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">VOLUNTEER LEADERBOARD</p>
+        <h1>Рейтинг волонтёров</h1>
+        <p class="muted">Активность сотрудников и вклад в корпоративные инициативы</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('achievements') }}">Достижения</a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Участников рейтинга</span>
+        <strong>{{ leaderboard|length }}</strong>
+        <small>Зарегистрированные волонтёры</small>
+    </div>
+
+    <div class="stat">
+        <span>Суммарные часы</span>
+        <strong>{{ leaderboard|sum(attribute='total_hours') }}</strong>
+        <small>Общий вклад команды</small>
+    </div>
+
+    <div class="stat">
+        <span>Лидер рейтинга</span>
+        <strong>
+            {% if leaderboard %}
+                {{ leaderboard[0].full_name.split()[0] }}
+            {% else %}
+                —
+            {% endif %}
+        </strong>
+        <small>Первое место</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Таблица лидеров</h2>
+    <p class="muted">Рейтинг по количеству волонтёрских часов</p>
+</div>
+
+{% if leaderboard %}
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Место</th>
+                <th>Волонтёр</th>
+                <th>Мероприятия</th>
+                <th>Волонтёрские часы</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for volunteer in leaderboard %}
+            <tr>
+                <td><strong>#{{ loop.index }}</strong></td>
+                <td>{{ volunteer.full_name }}</td>
+                <td>{{ volunteer.event_count }}</td>
+                <td><strong>{{ volunteer.total_hours }}</strong></td>
+                <td>
+                    {% if loop.index == 1 and volunteer.total_hours > 0 %}
+                    <span class="pill">Лидер</span>
+                    {% elif loop.index <= 3 %}
+                    <span class="pill">Топ-3</span>
+                    {% else %}
+                    <span class="pill closed">Участник</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">
+    <h3>Рейтинг пока пуст</h3>
+    <p>После регистрации волонтёров здесь появятся результаты.</p>
+</div>
+{% endif %}
+
+{% endblock %}

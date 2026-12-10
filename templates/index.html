@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}Рабочий стол — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">CORPORATE VOLUNTEERING</p>
+        <h1>Рабочий стол</h1>
+        <p class="muted">Обзор корпоративной волонтёрской деятельности и ключевых показателей</p>
+    </div>
+    {% if current_role == 'admin' %}
+    <a class="button" href="{{ url_for('new_event') }}">＋ Создать мероприятие</a>
+    {% else %}
+    <a class="button" href="{{ url_for('programs') }}">Посмотреть программы</a>
+    {% endif %}
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Всего волонтёров</span>
+        <strong>{{ volunteers }}</strong>
+        <small>Участники корпоративной программы</small>
+    </div>
+    <div class="stat">
+        <span>Мероприятия</span>
+        <strong>{{ events|length }}</strong>
+        <small>В базе платформы</small>
+    </div>
+    <div class="stat">
+        <span>Волонтёрские часы</span>
+        <strong>{{ hours }}</strong>
+        <small>Суммарный вклад сотрудников</small>
+    </div>
+    <div class="stat">
+        <span>Программы</span>
+        <strong>{{ program_count }}</strong>
+        <small>Направления корпоративной ответственности</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Быстрый доступ</h2>
+    <p class="muted">Основные разделы платформы</p>
+</div>
+
+<div class="event-grid">
+    <a class="event-card" href="{{ url_for('calendar') }}">
+        <div class="event-top"><span class="pill">ПЛАНИРОВАНИЕ</span><span class="nav-icon">▦</span></div>
+        <h3>Календарь мероприятий</h3>
+        <p class="muted">Просмотр запланированных волонтёрских событий и дат проведения</p>
+    </a>
+
+    <a class="event-card" href="{{ url_for('programs') }}">
+        <div class="event-top"><span class="pill">НАПРАВЛЕНИЯ</span><span class="nav-icon">◇</span></div>
+        <h3>Программы</h3>
+        <p class="muted">Управление направлениями корпоративного волонтёрства</p>
+    </a>
+
+    {% if current_role == 'admin' %}
+    <a class="event-card" href="{{ url_for('analytics') }}">
+        <div class="event-top"><span class="pill">АНАЛИТИКА</span><span class="nav-icon">▥</span></div>
+        <h3>Аналитика</h3>
+        <p class="muted">Показатели вовлечённости, активности и результатов программы</p>
+    </a>
+    <a class="event-card" href="{{ url_for('volunteers_page') }}">
+        <div class="event-top"><span class="pill">КОМАНДА</span><span class="nav-icon">♙</span></div>
+        <h3>Волонтёры</h3>
+        <p class="muted">Список участников и информация об их волонтёрской активности</p>
+    </a>
+    {% else %}
+    <a class="event-card" href="{{ url_for('profile') }}">
+        <div class="event-top"><span class="pill">ПРОФИЛЬ</span><span class="nav-icon">♙</span></div>
+        <h3>Личный кабинет</h3>
+        <p class="muted">Ваши часы, участие в мероприятиях и личная активность</p>
+    </a>
+    <a class="event-card" href="{{ url_for('achievements') }}">
+        <div class="event-top"><span class="pill">ДОСТИЖЕНИЯ</span><span class="nav-icon">✧</span></div>
+        <h3>Мои достижения</h3>
+        <p class="muted">Награды и результаты волонтёрской деятельности</p>
+    </a>
+    {% endif %}
+</div>
+
+<div class="section-heading">
+    <h2>Ближайшие мероприятия</h2>
+    <p class="muted">События, доступные на платформе</p>
+</div>
+
+{% if open_events %}
+<div class="event-grid">
+    {% for event in open_events %}
+    <article class="event-card">
+        <div class="event-top">
+            <span class="pill">ОТКРЫТО</span>
+            <span class="date">{{ event.event_date }}</span>
+        </div>
+        <h3>{{ event.title }}</h3>
+        <p class="muted">{{ event.description or 'Описание мероприятия пока не добавлено.' }}</p>
+        <div class="event-meta">
+            {% if event.location %}Место: {{ event.location }}{% else %}Место проведения уточняется{% endif %}
+        </div>
+        <div class="card-actions">
+            <a class="button secondary" href="{{ url_for('event_detail', event_id=event.id) }}">Подробнее</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <h3>Пока нет открытых мероприятий</h3>
+    <p>Новые мероприятия появятся здесь после добавления в систему.</p>
+    {% if current_role == 'admin' %}
+    <a class="button" href="{{ url_for('new_event') }}">Создать мероприятие</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="section-heading">
+    <h2>Система управления волонтёрством</h2>
+</div>
+
+<div class="panel">
+    <p class="muted">
+        VolunteerHub — учебная демонстрационная платформа для централизованного
+        управления корпоративными волонтёрскими программами. Система объединяет
+        планирование мероприятий, регистрацию участников, учёт волонтёрских часов,
+        управление достижениями и формирование аналитической отчётности.
+    </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block title %}Уведомления — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">NOTIFICATION CENTER</p>
+        <h1>Уведомления</h1>
+        <p class="muted">Новости, изменения статусов заявок и сообщения платформы</p>
+    </div>
+
+    {% if notifications %}
+    <form method="post" action="{{ url_for('mark_all_notifications_read') }}">
+        <button class="button secondary" type="submit">Отметить все прочитанными</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+<div class="event-grid">
+    {% for notification in notifications %}
+    <div class="event-card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+            <span class="pill">{{ 'Прочитано' if notification.is_read else 'Новое' }}</span>
+            <span class="muted">{{ notification.created_at }}</span>
+        </div>
+
+        <h3>{{ notification.title }}</h3>
+        <p class="muted">{{ notification.message }}</p>
+
+        {% if not notification.is_read %}
+        <form method="post" action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+            <button class="button secondary" type="submit">Отметить прочитанным</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+    <h3>Уведомлений пока нет</h3>
+    <p>Когда появятся новые сообщения, они отобразятся здесь.</p>
+    <a class="button primary" href="{{ url_for('index') }}">На рабочий стол</a>
+</div>
+{% endif %}
+
+{% endblock %}

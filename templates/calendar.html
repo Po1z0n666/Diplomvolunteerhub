@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Календарь — VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">EVENT PLANNING</p>
+        <h1>Календарь мероприятий</h1>
+        <p class="muted">Расписание корпоративных волонтёрских событий ({{ events|length }} мероприятий)</p>
+    </div>
+    {% if current_role == 'admin' %}
+        <a class="button" href="{{ url_for('new_event') }}">＋ Создать мероприятие</a>
+    {% endif %}
+</div>
+
+<div class="panel">
+    {% if events %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Мероприятие</th>
+                        <th>Программа</th>
+                        <th>Место</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td><strong>{{ event.event_date }}</strong></td>
+                        <td>{{ event.title }}</td>
+                        <td>{{ event.program_title or 'Без программы' }}</td>
+                        <td>{{ event.location or 'Не указано' }}</td>
+                        <td>{{ event.status }}</td>
+                        <td><a class="button secondary" href="{{ url_for('event_detail', event_id=event.id) }}">Подробнее</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Мероприятий пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

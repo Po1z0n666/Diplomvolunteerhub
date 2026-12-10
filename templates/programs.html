@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Программы — VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">CORPORATE PROGRAMS</p>
+        <h1>Волонтёрские программы</h1>
+        <p class="muted">Управление направлениями корпоративного волонтёрства</p>
+    </div>
+    {% if current_role == 'admin' %}
+        <a class="button" href="{{ url_for('new_program') }}">＋ Создать программу</a>
+    {% endif %}
+</div>
+
+<div class="event-grid">
+    {% for program in programs %}
+        <div class="event-card">
+            <div class="event-top">
+                <span class="pill">{{ program.category or 'Общее направление' }}</span>
+                <span class="date">{{ program.status }}</span>
+            </div>
+            <h3>{{ program.title }}</h3>
+            <p class="muted">{{ program.description or 'Описание программы пока не добавлено.' }}</p>
+            <div class="event-meta">
+                Мероприятия: <strong>{{ program.event_count or 0 }}</strong> |
+                Заявки: <strong>{{ program.application_count or 0 }}</strong>
+            </div>
+
+            {% if current_role == 'admin' %}
+                <div class="card-actions">
+                    <a class="button secondary" href="{{ url_for('edit_program', program_id=program.id) }}">Редактировать</a>
+                    <form method="post" action="{{ url_for('delete_program', program_id=program.id) }}" onsubmit="return confirm('Удалить программу?');">
+                        <button class="button danger" type="submit">Удалить</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="empty">Программы пока не созданы.</div>
+    {% endfor %}
+</div>
+{% endblock %}

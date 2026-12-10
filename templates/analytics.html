@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Аналитика — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">BUSINESS INTELLIGENCE</p>
+        <h1>Аналитика и показатели</h1>
+        <p class="muted">Сводная информация о корпоративной волонтёрской деятельности</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('reports') }}">Отчёты</a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Волонтёры</span>
+        <strong>{{ total_people }}</strong>
+        <small>Всего участников</small>
+    </div>
+    <div class="stat">
+        <span>Волонтёрские часы</span>
+        <strong>{{ total_hours }}</strong>
+        <small>Суммарное время участия</small>
+    </div>
+    <div class="stat">
+        <span>Мероприятия</span>
+        <strong>{{ total_events }}</strong>
+        <small>Всего в системе</small>
+    </div>
+    <div class="stat">
+        <span>Программы</span>
+        <strong>{{ total_programs }}</strong>
+        <small>Корпоративные направления</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Распределение по категориям</h2>
+    <p class="muted">Количество мероприятий в каждом направлении</p>
+</div>
+
+<div class="panel">
+    {% if categories %}
+        {% for category in categories %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #303747">
+            <strong>{{ category.category or 'Без категории' }}</strong>
+            <span class="pill">{{ category.event_count }} мероприятий</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="muted">Данные о категориях пока отсутствуют.</p>
+    {% endif %}
+</div>
+
+<div class="section-heading">
+    <h2>Динамика активности</h2>
+    <p class="muted">Статистика по месяцам</p>
+</div>
+
+<div class="panel">
+    {% if monthly %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Месяц</th>
+                        <th>Мероприятия</th>
+                        <th>Заявки</th>
+                        <th>Волонтёрские часы</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for month in monthly %}
+                    <tr>
+                        <td><strong>{{ month.month }}</strong></td>
+                        <td>{{ month.events }}</td>
+                        <td>{{ month.applications }}</td>
+                        <td>{{ month.hours }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Данных для построения динамики пока недостаточно.</p>
+    {% endif %}
+</div>
+
+<div class="section-heading">
+    <h2>Дополнительные показатели</h2>
+</div>
+
+<div class="panel">
+    <p>
+        <strong>Среднее количество часов на одного волонтёра:</strong>
+        {% if total_people > 0 %}
+            {{ (total_hours / total_people)|round(1) }}
+        {% else %}
+            0
+        {% endif %}
+    </p>
+    <p class="muted">
+        Расчёт основан на суммарном количестве часов и числе зарегистрированных волонтёров.
+    </p>
+</div>
+
+{% endblock %}

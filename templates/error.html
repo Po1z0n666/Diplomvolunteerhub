@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Ошибка {{ code }} — VolunteerHub{% endblock %}
+{% block content %}<div class="empty"><h1>{{ code }}</h1><p>{{ message }}</p><a class="button" href="{{ url_for('index') }}">На главную</a></div>{% endblock %}

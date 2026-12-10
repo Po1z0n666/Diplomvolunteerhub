@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Отчёты — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">REPORTING CENTER</p>
+        <h1>Отчёты</h1>
+        <p class="muted">Сводные результаты корпоративной волонтёрской деятельности</p>
+    </div>
+
+    <a class="button" href="{{ url_for('export_report') }}">
+        Экспортировать CSV
+    </a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Волонтёры</span>
+        <strong>{{ total_people }}</strong>
+        <small>Участники системы</small>
+    </div>
+
+    <div class="stat">
+        <span>Волонтёрские часы</span>
+        <strong>{{ total_hours }}</strong>
+        <small>Суммарное количество часов</small>
+    </div>
+
+    <div class="stat">
+        <span>Мероприятия</span>
+        <strong>{{ summary|length }}</strong>
+        <small>Представлены в отчёте</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <div>
+        <h2>Сводка по мероприятиям</h2>
+        <p class="muted">Количество участников и учтённые волонтёрские часы</p>
+    </div>
+</div>
+
+<div class="panel">
+    {% if summary %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Мероприятие</th>
+                    <th>Дата</th>
+                    <th>Участники</th>
+                    <th>Волонтёрские часы</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in summary %}
+                <tr>
+                    <td><strong>{{ item.title }}</strong></td>
+                    <td>{{ item.event_date }}</td>
+                    <td>{{ item.participants or 0 }}</td>
+                    <td>{{ item.hours or 0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">Данные для отчёта пока отсутствуют.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

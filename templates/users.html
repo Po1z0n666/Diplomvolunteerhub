@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}Сотрудники — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">USER MANAGEMENT</p>
+        <h1>Сотрудники</h1>
+        <p class="muted">Управление пользователями и правами доступа</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('volunteers_page') }}">Волонтёры</a>
+</div>
+
+<div class="stats">
+    <div class="stat">
+        <span>Всего пользователей</span>
+        <strong>{{ users|length }}</strong>
+        <small>Учётные записи платформы</small>
+    </div>
+    <div class="stat">
+        <span>Администраторы</span>
+        <strong>{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</strong>
+        <small>Управление системой</small>
+    </div>
+    <div class="stat">
+        <span>Сотрудники</span>
+        <strong>{{ users|selectattr('role', 'equalto', 'employee')|list|length }}</strong>
+        <small>Участники платформы</small>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Учётные записи</h2>
+    <p class="muted">Изменение ролей пользователей</p>
+</div>
+
+{% if users %}
+<div class="panel table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Сотрудник</th>
+                <th>Логин</th>
+                <th>Email</th>
+                <th>Подразделение</th>
+                <th>Роль</th>
+                <th>Управление</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td><strong>{{ user.full_name }}</strong></td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.department or 'Не указано' }}</td>
+                <td>
+                    {% if user.role == 'admin' %}
+                    <span class="pill">Администратор</span>
+                    {% else %}
+                    <span class="pill closed">Сотрудник</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('update_user_role', user_id=user.id) }}">
+                        <select name="role">
+                            <option value="employee" {% if user.role == 'employee' %}selected{% endif %}>Сотрудник</option>
+                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+                        </select>
+                        <button class="button secondary" type="submit" style="margin-top:8px">
+                            Сохранить
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">
+    <h3>Пользователей пока нет</h3>
+    <p>Здесь будут отображаться учётные записи сотрудников.</p>
+</div>
+{% endif %}
+
+<div class="section-heading">
+    <h2>Ролевая модель доступа</h2>
+</div>
+
+<div class="event-grid">
+    <div class="event-card">
+        <span class="pill">ADMIN</span>
+        <h3>Администратор</h3>
+        <p class="muted">Управление программами, мероприятиями, сотрудниками, аналитикой и отчётностью.</p>
+    </div>
+    <div class="event-card">
+        <span class="pill closed">EMPLOYEE</span>
+        <h3>Сотрудник</h3>
+        <p class="muted">Просмотр мероприятий, регистрация, личный кабинет и достижения.</p>
+    </div>
+</div>
+
+{% endblock %}

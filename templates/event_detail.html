@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">КОРПОРАТИВНОЕ МЕРОПРИЯТИЕ</p>
+        <h1>{{ event.title }}</h1>
+    </div>
+    <a class="button secondary" href="{{ url_for('index') }}">← Назад</a>
+</div>
+
+<div class="panel" style="margin-bottom: 24px;">
+    <h2>Информация о мероприятии</h2>
+    <p><strong>Статус:</strong> {{ event.status }}</p>
+    <p><strong>Дата:</strong> {{ event.event_date }}</p>
+    <p><strong>Место:</strong> {{ event.location or "Не указано" }}</p>
+    <p><strong>Категория:</strong> {{ event.category or "Другое" }}</p>
+    {% if event.program_title %}
+        <p><strong>Программа:</strong> {{ event.program_title }}</p>
+    {% endif %}
+    <p><strong>Описание:</strong><br>{{ event.description or "Описание отсутствует." }}</p>
+    <p><strong>Участники:</strong> {{ event.participants }} {% if event.capacity and event.capacity > 0 %} из {{ event.capacity }} {% endif %}</p>
+
+    {% if current_role == 'admin' %}
+        <div class="card-actions">
+            <a class="button secondary" href="{{ url_for('edit_event', event_id=event.id) }}">Редактировать мероприятие</a>
+            <form method="post" action="{{ url_for('delete_event', event_id=event.id) }}" onsubmit="return confirm('Удалить мероприятие?');">
+                <button class="button danger" type="submit">Удалить мероприятие</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+{% if current_role == 'employee' %}
+<div class="panel" style="margin-bottom: 24px;">
+    <h2>Моё участие</h2>
+    {% if current_application %}
+        <p>Вы уже записаны на это мероприятие.</p>
+        <p><strong>Статус заявки:</strong> {{ current_application.status }}</p>
+        <form method="post" action="{{ url_for('cancel_application', application_id=current_application.id) }}">
+            <button class="button danger" type="submit">Отменить запись</button>
+        </form>
+    {% elif event.status == 'Открыта регистрация' and (not event.capacity or event.participants < event.capacity) %}
+        <p>Вы ещё не записаны на это мероприятие.</p>
+        <form method="post" action="{{ url_for('register', event_id=event.id) }}">
+            <button class="button" type="submit">Записаться на мероприятие</button>
+        </form>
+    {% elif event.status != 'Открыта регистрация' %}
+        <p class="muted">Регистрация на мероприятие закрыта.</p>
+    {% else %}
+        <p class="muted">Свободных мест на мероприятии больше нет.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="panel">
+    <h2>Участники мероприятия</h2>
+    {% if participants %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Участник</th>
+                        <th>Email</th>
+                        <th>Статус заявки</th>
+                        <th>Волонтёрские часы</th>
+                        {% if current_role == 'admin' %}
+                            <th>Действия</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for participant in participants %}
+                    <tr>
+                        <td>{{ participant.full_name }}</td>
+                        <td>{{ participant.email }}</td>
+                        <td>
+                            {% if current_role == 'admin' %}
+                                <form method="post" action="{{ url_for('update_application_status', application_id=participant.application_id) }}" style="display:flex; gap:6px;">
+                                    <select name="status" style="padding:6px 8px; width:auto;">
+                                        {% for st in ['Подана', 'Подтверждена', 'Отклонена', 'Участие завершено'] %}
+                                            <option value="{{ st }}" {% if participant.status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="button secondary" type="submit" style="padding:6px 10px;">Ок</button>
+                                </form>
+                            {% else %}
+                                {{ participant.status }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if current_role == 'admin' %}
+                                <form method="post" action="{{ url_for('update_hours', application_id=participant.application_id) }}" style="display:flex; gap:6px;">
+                                    <input type="number" step="0.5" min="0" max="1000" name="hours" value="{{ participant.hours }}" style="padding:6px 8px; width:80px;">
+                                    <button class="button" type="submit" style="padding:6px 10px;">Сохранить</button>
+                                </form>
+                            {% else %}
+                                {{ participant.hours }}
+                            {% endif %}
+                        </td>
+                        {% if current_role == 'admin' %}
+                        <td>
+                            <form method="post" action="{{ url_for('cancel_application', application_id=participant.application_id) }}">
+                                <button class="button danger" type="submit" style="padding:6px 10px;">Удалить</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">Пока никто не записался.</p>
+    {% endif %}
+</div>
+{% endblock %}

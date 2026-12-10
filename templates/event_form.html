@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование мероприятия' if event else 'Новое мероприятие' }} — VolunteerHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">EVENT MANAGEMENT</p>
+        <h1>{{ 'Редактирование мероприятия' if event else 'Новое мероприятие' }}</h1>
+        <p class="muted">Заполните информацию о корпоративном волонтёрском событии</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('index') }}">← На рабочий стол</a>
+</div>
+
+<div class="panel">
+    <form method="post">
+        <p>
+            <label>Название мероприятия *</label>
+            <input name="title" required value="{{ event.title if event else '' }}">
+        </p>
+
+        <p>
+            <label>Описание мероприятия</label>
+            <textarea name="description">{{ event.description if event else '' }}</textarea>
+        </p>
+
+        <p>
+            <label>Программа волонтёрства</label>
+            <select name="program_id">
+                <option value="">Без привязки к программе</option>
+                {% for program in programs %}
+                    <option value="{{ program.id }}" {% if event and event.program_id == program.id %}selected{% endif %}>
+                        {{ program.title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Категория</label>
+            {% set selected_category = event.category if event and event.category else 'Другое' %}
+            <select name="category">
+                {% for cat in ['Экология', 'Благотворительность', 'Образование', 'Наставничество', 'Другое'] %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Статус мероприятия</label>
+            {% set selected_status = event.status if event else 'Открыта регистрация' %}
+            <select name="status">
+                {% for st in ['Открыта регистрация', 'Планируется', 'Завершено'] %}
+                    <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Дата проведения *</label>
+            <input type="date" name="event_date" required value="{{ event.event_date if event else '' }}">
+        </p>
+
+        <p>
+            <label>Место проведения</label>
+            <input name="location" value="{{ event.location if event else '' }}">
+        </p>
+
+        <p>
+            <label>Максимальное количество участников</label>
+            <input type="number" min="0" name="capacity" value="{{ event.capacity if event and event.capacity else 20 }}">
+        </p>
+
+        <div class="card-actions">
+            <button class="button" type="submit">{{ 'Сохранить изменения' if event else 'Создать мероприятие' }}</button>
+            <a class="button secondary" href="{{ url_for('index') }}">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

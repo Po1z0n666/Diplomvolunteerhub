@@ -1,0 +1,112 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131d">
+    <title>{% block title %}VolunteerHub{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% if current_user %}
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-icon">V</span>
+            <span>
+                Volunteer<span class="brand-accent">Hub</span>
+                <small>CORPORATE PLATFORM</small>
+            </span>
+        </a>
+
+        <div class="sidebar-label">ОСНОВНОЕ</div>
+        <nav class="side-nav">
+            <a href="{{ url_for('index') }}"><span class="nav-icon">⌂</span> Рабочий стол</a>
+            <a href="{{ url_for('calendar') }}"><span class="nav-icon">▦</span> Календарь</a>
+            <a href="{{ url_for('programs') }}"><span class="nav-icon">◇</span> Программы</a>
+            <a href="{{ url_for('index') }}"><span class="nav-icon">▣</span> Мероприятия</a>
+        </nav>
+
+        <div class="sidebar-label">ВОЛОНТЁРСТВО</div>
+        <nav class="side-nav">
+            {% if current_role == 'admin' %}
+            <a href="{{ url_for('volunteers_page') }}"><span class="nav-icon">♙</span> Волонтёры</a>
+            <a href="{{ url_for('users_page') }}"><span class="nav-icon">♧</span> Сотрудники</a>
+            {% else %}
+            <a href="{{ url_for('profile') }}"><span class="nav-icon">♙</span> Личный кабинет</a>
+            <a href="{{ url_for('achievements') }}"><span class="nav-icon">✧</span> Достижения</a>
+            {% endif %}
+            <a href="{{ url_for('leaderboard') }}"><span class="nav-icon">♛</span> Рейтинг</a>
+        </nav>
+
+        {% if current_role == 'admin' %}
+        <div class="sidebar-label">УПРАВЛЕНИЕ</div>
+        <nav class="side-nav">
+            <a href="{{ url_for('analytics') }}"><span class="nav-icon">▥</span> Аналитика</a>
+            <a href="{{ url_for('reports') }}"><span class="nav-icon">▤</span> Отчёты</a>
+            <a href="{{ url_for('settings') }}"><span class="nav-icon">⚙</span> Настройки</a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="avatar">{{ current_user[0]|upper }}</div>
+                <div class="sidebar-user-info">
+                    <strong>{{ current_user }}</strong>
+                    <small>{{ 'Администратор' if current_role == 'admin' else 'Сотрудник' }}</small>
+                </div>
+            </div>
+            <form method="post" action="{{ url_for('logout') }}">
+                <button class="logout-button" type="submit">Выйти из системы</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-caption">
+                <span class="status-dot"></span>
+                Корпоративная платформа волонтёрства
+            </div>
+            <div class="topbar-actions">
+                <a class="notification-link" href="{{ url_for('notifications') }}">
+                    ♧
+                    {% if notification_count %}
+                    <span class="notification-badge">{{ notification_count }}</span>
+                    {% endif %}
+                </a>
+                <span class="topbar-user">{{ current_user }}</span>
+            </div>
+        </header>
+
+        <main class="content">
+{% else %}
+    <main class="auth-layout">
+{% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="notice {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+{% if current_user %}
+        <footer class="app-footer">
+            VolunteerHub Corporate Edition
+            <span>Учебный демонстрационный проект</span>
+        </footer>
+    </div>
+</div>
+{% endif %}
+
+</body>
+</html>

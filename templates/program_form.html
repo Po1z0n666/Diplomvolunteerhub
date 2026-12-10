@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title or 'Программа' }} — VolunteerHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PROGRAM MANAGEMENT</p>
+        <h1>{{ page_title or 'Волонтёрская программа' }}</h1>
+        <p class="muted">Настройка направления корпоративного волонтёрства</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('programs') }}">Назад к программам</a>
+</div>
+
+<div class="panel">
+    <form method="POST">
+        <label for="title">Название программы</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            value="{{ program.title if program else '' }}"
+            placeholder="Например, Экологическая ответственность"
+            required
+        >
+
+        <label for="category">Категория</label>
+        <select id="category" name="category" required>
+            {% set selected_category = program.category if program else '' %}
+            <option value="">Выберите категорию</option>
+            {% for category in ['Экология', 'Социальная помощь', 'Образование', 'Наставничество', 'Другое'] %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="description">Описание программы</label>
+        <textarea
+            id="description"
+            name="description"
+            rows="5"
+            placeholder="Опишите цели и задачи программы"
+        >{{ program.description if program else '' }}</textarea>
+
+        <label for="coordinator">Координатор</label>
+        <input
+            type="text"
+            id="coordinator"
+            name="coordinator"
+            value="{{ program.coordinator if program else '' }}"
+            placeholder="ФИО координатора"
+        >
+
+        <label for="status">Статус программы</label>
+        {% set selected_status = program.status if program else 'active' %}
+        <select id="status" name="status">
+            <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Активная</option>
+            <option value="paused" {% if selected_status == 'paused' %}selected{% endif %}>Приостановлена</option>
+            <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Завершена</option>
+        </select>
+
+        <div class="actions">
+            <button class="button" type="submit">Сохранить программу</button>
+            <a class="button secondary" href="{{ url_for('programs') }}">Отмена</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
